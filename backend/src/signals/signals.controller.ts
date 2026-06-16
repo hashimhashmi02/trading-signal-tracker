@@ -9,7 +9,10 @@ import {
 } from '@nestjs/common';
 import { SignalsService } from './signals.service';
 import { CreateSignalDto } from './dto/create-signal.dto';
-import { SignalResponse } from './dto/signal-response.dto';
+import {
+  SignalResponse,
+  SignalStatusResponse,
+} from './dto/signal-response.dto';
 
 /**
  * Thin HTTP layer (SPEC §8). No business logic, no status mutation — delegates
@@ -33,6 +36,11 @@ export class SignalsController {
   @Get(':id')
   findOne(@Param('id') id: string): Promise<SignalResponse> {
     return this.signals.findOne(id);
+  }
+
+  @Get(':id/status')
+  getStatus(@Param('id') id: string): Promise<SignalStatusResponse> {
+    return this.signals.getStatus(id);
   }
 
   @Delete(':id')
