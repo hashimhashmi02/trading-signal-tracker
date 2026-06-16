@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Direction {
+  BUY
+  SELL
+}
+
+enum SignalStatus {
+  OPEN
+  TARGET_HIT
+  STOPLOSS_HIT
+  EXPIRED
+}
+
+model Signal {
+  id          String       @id @default(uuid())
+  symbol      String // e.g. BTCUSDT (store UPPERCASE)
+  direction   Direction
+  entryPrice  Decimal      @db.Decimal(20, 8)
+  stopLoss    Decimal      @db.Decimal(20, 8)
+  targetPrice Decimal      @db.Decimal(20, 8)
+  entryTime   DateTime     @db.Timestamptz
+  expiryTime  DateTime     @db.Timestamptz
+  status      SignalStatus @default(OPEN)
+  realizedRoi Decimal?     @db.Decimal(10, 4) // null while OPEN; frozen on resolution
+  resolvedAt  DateTime?    @db.Timestamptz // when it left OPEN
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+
+  @@index([status]) // worker queries WHERE status = OPEN
+  @@index([symbol, status]) // batch price grouping
+  @@map("signals")
+}
