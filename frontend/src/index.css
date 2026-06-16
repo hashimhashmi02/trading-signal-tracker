@@ -63,6 +63,7 @@ body {
   flex-direction: column;
   gap: 6px;
   margin-bottom: 14px;
+  min-width: 0; /* allow grid/flex items to shrink instead of overflowing */
 }
 
 .field label {
@@ -73,6 +74,8 @@ body {
 }
 
 input {
+  width: 100%;
+  min-width: 0; /* override the input's intrinsic min-width so it fits its track */
   background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 8px;
