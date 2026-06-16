@@ -7,14 +7,7 @@ import { BinanceService } from '../../binance/binance.service';
 import { computeRoi, roiToStored } from '../../common/roi.util';
 import { evaluate, EvaluableSignal } from './evaluate';
 
-/**
- * Background worker (SPEC §7). Every 5s it batch-fetches prices for distinct
- * open symbols, runs each OPEN signal through the pure evaluator, and persists
- * terminal transitions with a guarded `updateMany WHERE status = OPEN` so the
- * write is idempotent and terminal states stay immutable.
- *
- * The worker is the ONLY writer of `status` / `realizedRoi` / `resolvedAt`.
- */
+
 @Injectable()
 export class SignalEvaluatorService {
   private readonly logger = new Logger(SignalEvaluatorService.name);

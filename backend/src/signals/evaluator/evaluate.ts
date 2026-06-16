@@ -1,13 +1,7 @@
 import Decimal from 'decimal.js';
 import { Direction, SignalStatus } from '@prisma/client';
 
-/**
- * The state machine (SPEC §3) as a PURE function — no DB, no network, no clock.
- * Everything it needs is passed in, so it is fully unit-testable. The worker is
- * the only caller and owns persistence; this function only computes intent.
- */
 
-/** Minimal signal shape the evaluator needs (a structural subset of a row). */
 export interface EvaluableSignal {
   status: SignalStatus;
   direction: Direction;

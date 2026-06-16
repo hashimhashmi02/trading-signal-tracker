@@ -14,11 +14,6 @@ import {
   SignalStatusResponse,
 } from './dto/signal-response.dto';
 
-/**
- * Thin HTTP layer (SPEC §8). No business logic, no status mutation — delegates
- * to SignalsService. Status codes: 201 create, 200 reads, 204 delete; 400 from
- * the global ValidationPipe, 404 from the service's NotFoundException.
- */
 @Controller('signals')
 export class SignalsController {
   constructor(private readonly signals: SignalsService) {}

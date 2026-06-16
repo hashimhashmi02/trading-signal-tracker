@@ -14,12 +14,7 @@ import {
   SignalStatusResponse,
 } from './dto/signal-response.dto';
 
-/**
- * CRUD + read enrichment for signals. No status mutation here — status is owned
- * exclusively by the background worker (SPEC §7). All reads are pure: they
- * attach live `currentPrice` / `unrealizedRoi` / `timeRemainingMs` but never
- * persist anything.
- */
+
 @Injectable()
 export class SignalsService {
   constructor(
@@ -116,11 +111,7 @@ export class SignalsService {
     return signal;
   }
 
-  /**
-   * Attach live enrichment to a DB row. `currentPrice` is the cached/last price
-   * (null if Binance is unavailable). `unrealizedRoi` is computed only while
-   * OPEN; `timeRemainingMs` is 0 for terminal signals (SPEC §8).
-   */
+
   private enrich(
     s: Signal,
     currentPrice: Decimal | null,

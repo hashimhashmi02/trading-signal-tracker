@@ -25,16 +25,6 @@ const SYMBOL_REFRESH_MS = 12 * 60 * 60 * 1000; // 12h
 const PRICE_CACHE_TTL_MS = 3000; // ~3s short-TTL cache (SPEC §5.3)
 const HTTP_TIMEOUT_MS = 5000;
 
-/**
- * All market-data access against data-api.binance.vision (SPEC §5).
- *
- * - validateSymbol: backed by an in-memory Set of TRADING symbols, refreshed on
- *   startup + every ~12h. Falls back to a targeted lookup if the set is empty.
- * - getPrices: ONE batched HTTP call per poll, fronted by a ~3s cache so the
- *   worker (5s) and dashboard enrichment reads reuse the same fetch.
- * - Never throws into callers/scheduler: failures are logged and degrade to
- *   stale/empty data.
- */
 @Injectable()
 export class BinanceService implements OnModuleInit {
   private readonly logger = new Logger(BinanceService.name);
