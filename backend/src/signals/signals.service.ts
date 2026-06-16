@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma, Signal } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { BinanceService } from '../binance/binance.service';
 import { CreateSignalDto } from './dto/create-signal.dto';
 import { SignalResponse } from './dto/signal-response.dto';
 
@@ -11,9 +16,21 @@ import { SignalResponse } from './dto/signal-response.dto';
  */
 @Injectable()
 export class SignalsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly binance: BinanceService,
+  ) {}
 
   async create(dto: CreateSignalDto): Promise<SignalResponse> {
+    // Symbol validated against Binance on create (SPEC §4.3): unknown/inactive
+    // pairs are rejected 400 and never persisted — no un-trackable signals.
+    const tradable = await this.binance.validateSymbol(dto.symbol);
+    if (!tradable) {
+      throw new BadRequestException([
+        `symbol ${dto.symbol} is not a tradable Binance symbol`,
+      ]);
+    }
+
     const signal = await this.prisma.signal.create({
       data: {
         symbol: dto.symbol,
